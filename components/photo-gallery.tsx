@@ -9,6 +9,7 @@ import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react"
 import type { Photo } from "@/lib/types"
 import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
+import posthog from "posthog-js"
 
 interface PhotoGalleryProps {
   photos: Photo[]
@@ -129,7 +130,8 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
     setCurrentPhotoIndex(index)
     setLightboxOpen(true)
     document.body.style.overflow = "hidden"
-  }, [])
+    posthog.capture("photo_lightbox_opened", { photo_index: index, photo_count: validPhotos.length })
+  }, [validPhotos.length])
 
   const closeLightbox = useCallback(() => {
     setLightboxOpen(false)

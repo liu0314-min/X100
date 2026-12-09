@@ -5,6 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Search } from "lucide-react"
+import posthog from "posthog-js"
 
 export default function SearchBar() {
   const router = useRouter()
@@ -21,6 +22,8 @@ export default function SearchBar() {
     } else {
       params.delete("q")
     }
+
+    posthog.capture("collection_searched", { query_length: searchQuery.length, has_query: searchQuery.length > 0 })
 
     router.push(`/showcase?${params.toString()}`)
   }

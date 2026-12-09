@@ -1,6 +1,8 @@
 "use server"
 
+import { after } from 'next/server'
 import { ContactFormData, ContactFormResponse } from './types'
+import { logPostHog, flushPostHogLogs } from './posthog-logs'
 
 /**
  * Validates contact form data
@@ -43,6 +45,8 @@ export async function submitContactForm(data: ContactFormData): Promise<ContactF
     // Validate form data
     const errors = validateContactForm(data)
     if (errors.length > 0) {
+      logPostHog('warn', 'Contact form validation failed', { error_count: errors.length })
+      after(flushPostHogLogs)
       return {
         success: false,
         message: errors.join('\n')
@@ -53,12 +57,19 @@ export async function submitContactForm(data: ContactFormData): Promise<ContactF
     // For now, we'll just simulate a successful submission
     await new Promise(resolve => setTimeout(resolve, 1000))
 
+    logPostHog('info', 'Contact form submitted')
+    after(flushPostHogLogs)
+
     return {
       success: true,
       message: 'Thank you for your message! We will get back to you soon.'
     }
   } catch (error) {
     console.error('Error submitting contact form:', error)
+    logPostHog('error', 'Contact form submission failed', {
+      error_type: error instanceof Error ? error.name : 'unknown',
+    })
+    after(flushPostHogLogs)
     return {
       success: false,
       message: 'An error occurred while submitting the form. Please try again later.'

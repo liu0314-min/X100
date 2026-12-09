@@ -4,6 +4,7 @@ import { useTheme } from "next-themes"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 import { useShutterSound } from "./sound-effects"
+import posthog from "posthog-js"
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
@@ -49,6 +50,7 @@ export function ThemeToggle() {
     
     // Set the theme
     setTheme(nextTheme)
+    posthog.capture("theme_toggled", { theme: nextTheme })
   }
 
   if (!mounted) {

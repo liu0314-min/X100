@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import posthog from 'posthog-js'
 import { motion } from 'framer-motion'
 import AnimatedButton from '@/components/animated-button'
 import { ArrowLeft } from 'lucide-react'
@@ -15,6 +16,7 @@ export default function Error({
   useEffect(() => {
     // Log the error to an error reporting service
     console.error(error)
+    posthog.captureException(error)
   }, [error])
 
   return (

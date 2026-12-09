@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation"
 import { getAllTags } from "@/lib/collections"
 import { motion } from "framer-motion"
+import posthog from "posthog-js"
 
 export default function TagFilters() {
   const router = useRouter()
@@ -11,6 +12,8 @@ export default function TagFilters() {
   const tags = getAllTags()
 
   const handleTagClick = (tag: string) => {
+    posthog.capture("collection_tag_filtered", { tag, action: currentTag === tag ? "removed" : "applied" })
+
     const params = new URLSearchParams(searchParams.toString())
 
     if (currentTag === tag) {
