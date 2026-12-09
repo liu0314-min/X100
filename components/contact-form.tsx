@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useForm, ValidationError } from '@formspree/react'
+import posthog from 'posthog-js'
 import { ContactFormData } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -12,6 +13,11 @@ interface ContactFormProps {
 export function ContactForm({ className }: ContactFormProps) {
   const [state, handleSubmit] = useForm("xxxxxxxx") // Replace with your Formspree project ID
   const [success, setSuccess] = useState(false)
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    posthog.capture('contact_form_submitted')
+    return handleSubmit(e)
+  }
 
   const handleSuccess = () => {
     setSuccess(true)
@@ -26,7 +32,7 @@ export function ContactForm({ className }: ContactFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={cn('space-y-6', className)}>
+    <form onSubmit={onSubmit} className={cn('space-y-6', className)}>
       {state.errors && state.errors.length > 0 && (
         <div className="rounded-md bg-red-50 p-4 text-sm text-red-700">
           {state.errors.map((error) => (

@@ -8,6 +8,7 @@ import { getAllCollections } from "@/lib/collections"
 import { useSearchParams } from "next/navigation"
 import { motion } from "framer-motion"
 import { useShutterSound } from "./sound-effects"
+import posthog from "posthog-js"
 
 export default function CollectionGrid() {
   const collections = getAllCollections()
@@ -73,7 +74,14 @@ export default function CollectionGrid() {
               whileHover={{ y: -5, transition: { duration: 0.2 } }}
               className="w-full"
             >
-              <Link href={`/collections/${group[0].slug}`} className="group block" onClick={playShutterSound}>
+              <Link
+                href={`/collections/${group[0].slug}`}
+                className="group block"
+                onClick={() => {
+                  playShutterSound()
+                  posthog.capture("collection_opened", { collection_slug: group[0].slug, source: "grid_featured" })
+                }}
+              >
                 <div className="relative overflow-hidden bg-black rounded-lg shadow-lg">
                   {/* Image container with overlay */}
                   <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
@@ -133,7 +141,14 @@ export default function CollectionGrid() {
                   whileHover={{ y: -5, transition: { duration: 0.2 } }}
                   className="h-full"
                 >
-                  <Link href={`/collections/${collection.slug}`} className="group block h-full" onClick={playShutterSound}>
+                  <Link
+                    href={`/collections/${collection.slug}`}
+                    className="group block h-full"
+                    onClick={() => {
+                      playShutterSound()
+                      posthog.capture("collection_opened", { collection_slug: collection.slug, source: "grid" })
+                    }}
+                  >
                     <div className="relative h-full overflow-hidden bg-black rounded-lg shadow-md">
                       {/* Image container with overlay */}
                       <div className="relative h-80 w-full overflow-hidden">
